@@ -1,8 +1,9 @@
 import { useContent } from "../hooks/useContent";
-import { FALLBACK_NEWS } from "../config/fallbackContent";
 
 export default function LatestNews() {
-  const { data: news } = useContent("news", FALLBACK_NEWS);
+  const { data: news, loading } = useContent("news");
+
+  if (loading || news.length === 0) return null;
 
   return (
     <section className="latest-news">
@@ -15,9 +16,15 @@ export default function LatestNews() {
           Get a scoop of the latest and most exciting happenings of the company.
         </p>
         <ul className="latest-news__list">
-          {news.slice().reverse().map((item) => (
+          {news.map((item) => (
             <li key={item.id}>
-              <a href={item.url || "#"} target="_blank">{item.title}</a>
+              {item.url ? (
+                <a href={item.url} target="_blank" rel="noopener noreferrer">
+                  {item.title}
+                </a>
+              ) : (
+                <strong>{item.title}</strong>
+              )}
               {item.summary && <p>{item.summary}</p>}
             </li>
           ))}

@@ -1,9 +1,6 @@
 import Hero from "./Hero";
 import QuickLinks from "./QuickLinks";
-import FeatureTiles from "./FeatureTiles";
-import Gallery from "./Gallery";
-import Events from "./Events";
-import Newsletter from "./Newsletter";
+import DocTiles from "./DocTiles";
 import LatestNews from "./LatestNews";
 
 // Register any new section component here, then reference its key in
@@ -12,9 +9,6 @@ import LatestNews from "./LatestNews";
 export const COMPONENT_REGISTRY = {
   Hero,
   QuickLinks,
-  FeatureTiles,
-  Gallery,
-  Events,
-  Newsletter,
+  DocTiles,
   LatestNews,
 };

@@ -44,6 +44,9 @@ const ICONS = {
   gavel: Gavel,
 };
 
+// Used by the admin icon picker so it always offers exactly what can render.
+export const ICON_NAMES = Object.keys(ICONS);
+
 export default function Icon({
   name,
   size = 22,

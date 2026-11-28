@@ -1,12 +1,10 @@
 import { useContent } from "../hooks/useContent";
-import { FALLBACK_QUICK_LINKS } from "../config/fallbackContent";
 import Icon from "./Icon";
 
 export default function QuickLinks() {
-  const { data: links } = useContent(
-    "quick-links",
-    FALLBACK_QUICK_LINKS
-  );
+  const { data: links, loading } = useContent("quick-links");
+
+  if (loading || links.length === 0) return null;
 
   return (
     <section className="quick-links">
@@ -18,15 +16,15 @@ export default function QuickLinks() {
         <p className="title-description">
           Software to achieve maximum productivity in your work.
         </p>
-        
-        <div className="feature-tiles__grid">
+
+        <div className="doc-tiles__grid">
           {links.map((link) => (
             <a
               key={link.id}
               href={link.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="feature-tiles__card quick-links__card"
+              className="doc-tiles__card quick-links__card"
             >
               <Icon
                 name={link.icon}
@@ -35,7 +33,7 @@ export default function QuickLinks() {
               />
 
               <span className="quick-links__label">
-                {link.label}
+                {link.title}
               </span>
             </a>
           ))}

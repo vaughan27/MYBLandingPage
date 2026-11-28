@@ -1,17 +1,14 @@
 import { useCallback, useEffect, useState } from "react";
 import { CONTENT_BASE, fetchJSON } from "../config/api";
-import { FALLBACK_WHATS_NEW } from "../config/fallbackContent";
 
 const STORAGE_KEY = "myb_whats_new_last_seen";
 
 /**
- * "Unread" is purely a timestamp comparison, not per-item tracking — the
- * badge shows if the newest `published_at` from the backend is newer than
- * whatever timestamp is stored locally from the last time this person
- * opened the modal. Good enough for "there's something new," not meant to
- * track per-item read state.
+ * "Unread" is purely a timestamp comparison, not per-item tracking: it's true
+ * if the newest `published_at` from the backend is newer than the timestamp
+ * stored locally the last time this person saw the modal. Good enough for
+ * "there's something new", not meant to track per-item read state.
  */
-//check
 function latestPublishedAt(items) {
   if (!items || items.length === 0) return null;
   return items.reduce(
@@ -35,23 +32,31 @@ export function useWhatsNewUnread() {
         setHasUnread(false);
         return;
       }
-      const lastSeen = localStorage.getItem(STORAGE_KEY);
+      let lastSeen = null;
+      try {
+        lastSeen = localStorage.getItem(STORAGE_KEY);
+      } catch {
+        /* storage blocked: treat as never seen */
+      }
       setHasUnread(!lastSeen || new Date(newest) > new Date(lastSeen));
     }
 
     fetchJSON(`${CONTENT_BASE}/whats-new`)
       .then(applyItems)
-      .catch(() => applyItems(FALLBACK_WHATS_NEW));
+      .catch(() => applyItems([]));
 
     return () => {
       cancelled = true;
     };
   }, []);
 
-  // Call this when the modal opens — marks the currently-known latest item
-  // as seen so the badge clears immediately and stays cleared on reload.
+  // Marks the newest known item as seen so the pop-up doesn't repeat on reload.
   const markSeen = useCallback(() => {
-    if (latest) localStorage.setItem(STORAGE_KEY, latest);
+    try {
+      if (latest) localStorage.setItem(STORAGE_KEY, latest);
+    } catch {
+      /* ignore */
+    }
     setHasUnread(false);
   }, [latest]);
 

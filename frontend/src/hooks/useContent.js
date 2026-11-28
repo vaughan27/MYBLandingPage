@@ -2,27 +2,27 @@ import { useEffect, useState } from "react";
 import { CONTENT_BASE, fetchJSON } from "../config/api";
 
 /**
- * Loads public content from FastAPI (e.g. "quick-links") and falls back to local
- * static data if the request fails, so the page never renders empty.
+ * Loads a public content list from the API (e.g. "quick-links").
+ * An empty list is a valid answer: managers can empty a section on purpose.
  */
-export function useContent(viewName, fallbackData) {
-  const [data, setData] = useState(fallbackData);
-  const [loading, setLoading] = useState(true);
+export function useContent(path) {
+  const [state, setState] = useState({ data: [], loading: true, error: null });
 
   useEffect(() => {
     let cancelled = false;
-    fetchJSON(`${CONTENT_BASE}/${viewName}`)
+    fetchJSON(`${CONTENT_BASE}/${path}`)
       .then((json) => {
-        if (!cancelled && Array.isArray(json) && json.length) setData(json);
+        if (!cancelled) {
+          setState({ data: Array.isArray(json) ? json : [], loading: false, error: null });
+        }
       })
-      .catch(() => {
-        /* keep fallbackData */
-      })
-      .finally(() => !cancelled && setLoading(false));
+      .catch((error) => {
+        if (!cancelled) setState({ data: [], loading: false, error });
+      });
     return () => {
       cancelled = true;
     };
-  }, [viewName]);
+  }, [path]);
 
-  return { data, loading };
+  return state;
 }

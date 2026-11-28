@@ -24,3 +24,5 @@ uv python install 3.11
 uv python pin 3.11
 uv run python --version
 uv venv --python 3.11 --clear
+
+Set-ExecutionPolicy -ExecutionPolicy Bypass -Scope Process

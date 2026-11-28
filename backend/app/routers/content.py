@@ -1,59 +1,34 @@
+"""Public, read-only endpoints for the landing page. No login needed."""
 from fastapi import APIRouter
+
 from ..database import get_conn
 
 router = APIRouter(prefix="/api/content")
+
 
 @router.get("/quick-links")
 def quick_links():
     with get_conn() as conn, conn.cursor() as cur:
         cur.execute(
             """
-            select id, label, href, img_url, icon, sort_order
+            select id, title, href, icon, sort_order
             from quick_links
             where enabled
-            order by sort_order
+            order by sort_order, id
             """
         )
         return cur.fetchall()
 
 
-@router.get("/feature-tiles")
-def feature_tiles():
+@router.get("/doc-tiles")
+def doc_tiles():
     with get_conn() as conn, conn.cursor() as cur:
         cur.execute(
             """
-            select id, title, href, img_url, icon, sort_order
-            from feature_tiles
-            where enabled
-            order by sort_order
-            """
-        )
-        return cur.fetchall()
-
-
-@router.get("/gallery")
-def gallery():
-    with get_conn() as conn, conn.cursor() as cur:
-        cur.execute(
-            """
-            select id, caption, img_url, sort_order
-            from gallery_images
-            where enabled
-            order by sort_order
-            """
-        )
-        return cur.fetchall()
-
-
-@router.get("/events")
-def events():
-    with get_conn() as conn, conn.cursor() as cur:
-        cur.execute(
-            """
-            select id, title, description, starts_at, location
-            from events
-            where enabled and starts_at >= now() - interval '1 day'
-            order by starts_at asc
+            select id, title, href, icon, sort_order
+            from doc_tiles
+            where enabled and href is not null
+            order by sort_order, id
             """
         )
         return cur.fetchall()
@@ -67,11 +42,12 @@ def news():
             select id, title, summary, url, published_at
             from news_items
             where enabled
-            order by published_at asc
+            order by published_at desc
             limit 20
             """
         )
         return cur.fetchall()
+
 
 @router.get("/whats-new")
 def whats_new():

@@ -57,35 +57,6 @@ export default function Hero() {
         </p>
       </div>
 
-      {/* <svg
-        className="hero__ridge"
-        viewBox="0 0 1440 80"
-        preserveAspectRatio="none"
-        aria-hidden="true"
-      >
-        <path
-          d="
-            M0 80
-            L0 40
-            L120 10
-            L240 40
-            L360 10
-            L480 40
-            L600 10
-            L720 40
-            L840 10
-            L960 40
-            L1080 10
-            L1200 40
-            L1320 10
-            L1440 40
-            L1440 82
-            Z
-          "
-          fill="var(--sand-50)"
-        />
-      </svg> */}
-
     </section>
   );
 }

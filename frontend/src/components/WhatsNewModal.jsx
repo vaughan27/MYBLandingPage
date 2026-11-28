@@ -1,6 +1,5 @@
 import Modal from "./Modal";
 import { useContent } from "../hooks/useContent";
-import { FALLBACK_WHATS_NEW } from "../config/fallbackContent";
 
 function formatDate(iso) {
   return new Date(iso).toLocaleDateString(undefined, {
@@ -11,11 +10,11 @@ function formatDate(iso) {
 }
 
 export default function WhatsNewModal({ onClose }) {
-  const { data: items } = useContent("whats-new", FALLBACK_WHATS_NEW);
+  const { data: items, loading } = useContent("whats-new");
 
   return (
     <Modal open onClose={onClose} title="What's New">
-      {items.length === 0 ? (
+      {loading ? null : items.length === 0 ? (
         <p>Nothing new right now.</p>
       ) : (
         <ul className="whats-new-modal__list">
@@ -24,10 +23,9 @@ export default function WhatsNewModal({ onClose }) {
               <div className="whats-new-modal__item-head">
                 <h3>
                   {item.url ? (
-                    <a href={item.url} 
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >{item.title}</a>
+                    <a href={item.url} target="_blank" rel="noopener noreferrer">
+                      {item.title}
+                    </a>
                   ) : (
                     item.title
                   )}

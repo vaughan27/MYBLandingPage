@@ -1,27 +1,38 @@
+import { lazy, Suspense, useEffect, useState } from "react";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
 import { SECTIONS } from "./config/sections.config";
 import { COMPONENT_REGISTRY } from "./components/registry";
-import { useAnalytics } from "./hooks/useAnalytics";
-import { DASHBOARD_PATH } from "./config/dashboard";
-import AnalyticsDashboard from "./pages/AnalyticsDashboard";
 import { useVersionCheck } from "./hooks/useVersionCheck";
-import StaffPortal from "./pages/StaffPortal";
+
+// Staff screens load only when someone opens #/admin, so regular visitors
+// never download that code. A hash route needs no web-server configuration.
+const AdminApp = lazy(() => import("./admin/AdminApp"));
+
+const ADMIN_HASH = "#/admin";
+
+function useIsAdminRoute() {
+  const [isAdmin, setIsAdmin] = useState(() => window.location.hash.startsWith(ADMIN_HASH));
+
+  useEffect(() => {
+    const onChange = () => setIsAdmin(window.location.hash.startsWith(ADMIN_HASH));
+    window.addEventListener("hashchange", onChange);
+    return () => window.removeEventListener("hashchange", onChange);
+  }, []);
+
+  return isAdmin;
+}
 
 export default function App() {
-  useAnalytics();
   useVersionCheck();
+  const isAdmin = useIsAdminRoute();
 
-  if (window.location.pathname === "/staff") {
-    return <StaffPortal />;
-  }
-  
-  // No router library — this is a single-page landing site plus one hidden
-  // path. A simple pathname check is enough and avoids pulling in a router
-  // for what is otherwise a static page. Swap in react-router if the site
-  // grows more routes later.
-  if (window.location.pathname === DASHBOARD_PATH) {
-    return <AnalyticsDashboard />;
+  if (isAdmin) {
+    return (
+      <Suspense fallback={<p className="admin-loading">Loading…</p>}>
+        <AdminApp />
+      </Suspense>
+    );
   }
 
   return (
