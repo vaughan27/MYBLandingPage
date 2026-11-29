@@ -300,7 +300,7 @@ export default function ContentManager({ resource, role }) {
           {items.map((item, index) => {
             const visible = item[resource.enabledField];
             return (
-              <li key={item.id} className={`admin-row${visible ? "" : " is-hidden"}`}>
+              <li key={item.id} className={`admin-row${resource.hasIcon ? "" : " admin-row--plain"}${visible ? "" : " is-hidden"}`}>
                 {resource.hasIcon && (
                   <span className="admin-row__icon"><Icon name={item.icon} size={20} /></span>
                 )}

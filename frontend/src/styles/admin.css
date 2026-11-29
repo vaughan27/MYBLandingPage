@@ -53,6 +53,7 @@
   font: inherit;
   color: var(--white);
   cursor: pointer;
+  text-decoration: underline;
   text-underline-offset: 3px;
 }
 .admin-bar__link:hover { color: var(--bronze-100); }
@@ -190,6 +191,14 @@ textarea.admin-input { resize: vertical; min-height: 5.5rem; }
 .admin-upload__error { margin: 0; flex: 1 1 100%; }
 
 /* ---------- Messages ---------- */
+.admin-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-3);
+}
 .admin-error {
   margin: 0 0 var(--space-2);
   padding: 0.65rem 0.85rem;
@@ -262,6 +271,15 @@ textarea.admin-input { resize: vertical; min-height: 5.5rem; }
 }
 .admin-row:last-child { border-bottom: none; }
 .admin-row--user { grid-template-columns: minmax(0, 1fr) auto auto; }
+/* Rows with no icon column (What's new, Latest news): text, date, buttons. */
+.admin-row--plain { grid-template-columns: minmax(0, 1fr) auto auto; }
+.admin-row--plain .admin-row__sub {
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.admin-row__meta .admin-muted { white-space: nowrap; }
 .admin-row.is-hidden { background: var(--sand-50); }
 .admin-row.is-hidden .admin-row__main strong { color: var(--slate-500); }
 
@@ -343,7 +361,8 @@ textarea.admin-input { resize: vertical; min-height: 5.5rem; }
 /* ---------- Small screens ---------- */
 @media (max-width: 760px) {
   .admin-row { grid-template-columns: auto minmax(0, 1fr); }
-  .admin-row--user { grid-template-columns: minmax(0, 1fr); }
+  .admin-row--user,
+  .admin-row--plain { grid-template-columns: minmax(0, 1fr); }
   .admin-row__meta,
   .admin-row__actions { grid-column: 1 / -1; justify-content: flex-start; }
   .admin-userform__row { grid-template-columns: 1fr; }
